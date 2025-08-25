@@ -15,6 +15,15 @@ struct Cli {
   #[arg(short = 'f', long = "file", value_name = "FILE")]
   file: String,
 
+  /// Total width of terminal to display results (e.g., 80%)
+  #[arg(
+    short = 'w',
+    long = "term",
+    default_value_t = 100,
+    value_name = "PERCENT"
+  )]
+  term: u16,
+
   /// Additional columns to include in output (e.g., 'loc,ug' for location and user-agent)
   #[arg(
     short = 'x',
@@ -107,5 +116,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     temp
   };
 
-  app::run(args.count, &entries, range, args.fields.as_deref())
+  app::run(
+    args.count,
+    &entries,
+    range,
+    args.fields.as_deref(),
+    args.term,
+  )
 }

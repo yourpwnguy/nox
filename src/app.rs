@@ -47,6 +47,7 @@ pub fn run(
   entries: &[LogEntry],
   range: (DateTime<FixedOffset>, DateTime<FixedOffset>),
   fields: Option<&str>,
+  term: u16,
 ) -> Result<(), Box<dyn std::error::Error>> {
   let specs = parse_fields(fields);
 
@@ -118,7 +119,7 @@ pub fn run(
     locs = data
       .par_iter()
       .map(|(_, ip, _)| {
-        let url = format!("http://ip-api.com/line/{}?fields=country,city", ip);
+        let url = format!("http://ip-api.com/line/{}?fields=country,org", ip);
         let loc = client
           .get(&url)
           .send()
@@ -257,7 +258,9 @@ pub fn run(
     builder.push_record(row);
   }
 
-  let (width, _) = get_terminal_size();
+  let total: u16 = get_terminal_size().0;
+  let width: u16 = (total as u32 * term as u32 / 100) as u16;
+
   let mut table = builder.build();
   table
     .with(Width::wrap(width as usize).priority(Priority::max(true)))
